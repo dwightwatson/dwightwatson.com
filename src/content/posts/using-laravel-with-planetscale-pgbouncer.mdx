@@ -1,0 +1,36 @@
+---
+title: Using Laravel with PlanetScale PgBouncer
+date: 2026-12-04
+tags:
+  - laravel
+  - planetscale
+  - postgres
+  - pgbouncer
+---
+
+I've been using [PlanetScale](https://www.planetscale.com/) Postgres with Laravel Cloud for a little while now, but occasionally run into issues where the number of connections to the database were exhausted: `FATAL: remaining connection slots are reserved for roles with the SUPERUSER attribute`. Luckily, PlanetScale gives you PgBouncer out of the box to pool your connections.
+
+[Laravel recently added suport for pooled Postgres connections](https://github.com/laravel/framework/pull/60425) and it only requires [a minor adjustment to your database config](https://laravel.com/php/docs/database#pooled-postgresql-connections). You need to add the `pooled` and `direct` options to your `pgsql` config.
+
+```php
+'pgsql' => [
+    'driver' => 'pgsql',
+    // ...
+    'pooled' => env('DB_POOLED', false),
+    'direct' => array_filter([
+        'host' => env('DB_DIRECT_HOST'),
+        'port' => env('DB_DIRECT_PORT'),
+        'username' => env('DB_DIRECT_USERNAME'),
+        'password' => env('DB_DIRECT_PASSWORD'),
+        'sslmode' => env('DB_DIRECT_SSLMODE'),
+    ]),
+],
+```
+
+Shipping that change alone won't do anything - you then need to opt-in. For PlanetScale it's simply a matter of changing the port. You move the default connection to 6432 so it points to your PgBouncer instance, and `DB_DIRECT_PORT=5432` so it points to the primary database instance.
+
+```
+DB_PORT=6432
+DB_POOLED=true
+DB_DIRECT_PORT=5432
+```
