@@ -1,0 +1,26 @@
+---
+title: Phishing and account takeovers
+date: 2026-12-18
+tags:
+  - security
+---
+
+Over the last two weeks the Roomies security team has noticed an increasing trend of account takeovers from scammers. These scammers would trick our users into handing over their credentials then log in to their account, change their email address and password, and then enable 2FA to fully lock anyone else out.
+
+I was fortunate that some customers shared their experience, including who they thought they were speaking to and the links they were sent. I had been wondering if scammers were using AI to generate professional looking knock-offs of Roomies login pages, but I was surprised to see what was actually being sent out:
+
+![Fake Roomies login form](../../assets/posts/phishing-and-account-takeovers/form.png)
+
+The fake login form used an old Roomies logo we haven't used for years, on a domain name that doesn't even have Roomies in it, with a little form at the bottom. That form would immediately fire the credentials you enter off to a PHP script on that same server.
+
+It is a frustrating problem to try and solve because so much of it is out of our control. You can remind users to be careful what links they follow and where they choose to enter their credentials but that only goes so far.
+
+We're still in the early days of working out how best to solve this (and I suppose there are many other approaches), but here's what I think makes sense for us to tackle:
+
+* When an email address update is made, send the original email address a URL to confirm the update. This gives the user a chance to realise their account is compromised and prevent further access,
+* Introduce passkeys as an authentication option (Laravel supports this out of the box), and also make OAuth options more prominent, and
+* Consider something like [`laravel-suspicious-login`](https://github.com/spatie/laravel-suspicious-login) from Spatie to try and catch the behaviour up front.
+
+Thankfully this problem is still quite isolated, but I am hopeful that making quick changes will nip it in the bud.
+
+It's also worth reporting any phishing attempts to relevant providers. Reports aren't actioned instantly, so it's not a quick fix. You can report to [Google Safe Browsing](https://safebrowsing.google.com/safebrowsing/report_phish/) which may help Chrome warn users if they visit the URL. In my instance the site was being served through Cloudflare - I couldn't tell where their host was, but I submitted an [abuse report through Cloudflare](https://abuse.cloudflare.com/) to have them action it.
